@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HAR Analyzer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>🔍 HAR Analyzer</h1>
+      <p class="subtitle">AI-Powered Debug Assistant</p>
+    </header>
+
+    <!-- API Key Section -->
+    <section class="api-key-section">
+      <div class="input-group">
+        <label for="apiKey">Gemini API Key (optional)</label>
+        <div class="api-key-input-wrapper">
+          <input type="password" id="apiKey" placeholder="Enter your Gemini API key">
+          <button id="toggleApiKey" class="toggle-btn" title="Show/Hide">👁️</button>
+        </div>
+        <button id="saveApiKey" class="btn btn-secondary">Save Key</button>
+      </div>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section">
+      <div id="dropZone" class="drop-zone">
+        <div class="drop-zone-content">
+          <span class="drop-icon">📁</span>
+          <p>Drag & drop HAR file here</p>
+          <span class="or-text">or</span>
+          <label for="fileInput" class="file-label">Browse Files</label>
+          <input type="file" id="fileInput" accept=".har" hidden>
+        </div>
+      </div>
+      <p id="fileName" class="file-name"></p>
+    </section>
+
+    <!-- Analyze Button -->
+    <button id="analyzeBtn" class="btn btn-primary" disabled>
+      <span class="btn-text">Analyze HAR File</span>
+      <span class="spinner hidden"></span>
+    </button>
+
+    <!-- Results Section -->
+    <section id="resultsSection" class="results-section hidden">
+      <h2>Analysis Results</h2>
+
+      <div id="summary" class="summary-card"></div>
+
+      <div id="issuesList" class="issues-list"></div>
+    </section>
+
+    <!-- Error Display -->
+    <div id="errorDisplay" class="error-display hidden"></div>
+  </div>
+
+  <script src="../utils/har-analyzer.js"></script>
+  <script src="popup.js"></script>
+</body>
+
+</html>
