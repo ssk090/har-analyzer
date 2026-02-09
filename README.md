@@ -1,123 +1,138 @@
-# 🔍 HAR Analyzer - AI Debug Assistant
+# HAR Analyzer
 
-A Chrome extension that analyzes HAR (HTTP Archive) files using AI to automatically identify and categorize network issues as **Backend**, **UI**, **DevOps**, or **Performance** problems.
+A lightweight Chrome extension that helps you inspect HAR (HTTP Archive) files and quickly spot likely issues.
+
+It can classify problems into:
+- **Backend**
+- **UI**
+- **DevOps**
+- **Performance**
+
+If you add a Gemini API key, the extension provides richer AI-assisted analysis. Without a key, it still works using local rule-based checks.
 
 ![Chrome Extension](https://img.shields.io/badge/Chrome-Extension-4285F4?logo=googlechrome&logoColor=white)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-success)
 ![Gemini AI](https://img.shields.io/badge/Powered%20by-Gemini%20AI-blue)
 
-## ✨ Features
+## Why use this?
 
-- **🤖 AI-Powered Analysis** - Uses Google's Gemini API for intelligent issue detection
-- **📊 Comprehensive Reports** - Categorizes issues by type (Backend, UI, DevOps, Performance)
-- **💡 Actionable Recommendations** - Get specific suggestions on how to fix each issue
-- **🔄 Fallback Analysis** - Local analysis when API is unavailable
-- **🎯 Drag & Drop Upload** - Easy HAR file upload with drag and drop support
-- **🔐 Secure API Key Storage** - Your Gemini API key is stored locally in Chrome
+Debugging network issues from raw HAR files is noisy and time-consuming. HAR Analyzer gives you a faster first pass by:
+- flagging important failures,
+- grouping issues by category,
+- and suggesting what to check next.
 
-## 📋 What It Detects
+## Features
 
-| Category | Issues Detected |
-|----------|----------------|
-| **Backend** | Server errors (5xx), authentication failures (401/403), API errors |
-| **UI** | Client errors (4xx), missing resources (404) |
-| **DevOps** | CORS issues, blocked requests, network failures |
-| **Performance** | Slow requests (>2s), timing bottlenecks |
+- **HAR upload via drag-and-drop**
+- **Automatic issue categorization** (Backend, UI, DevOps, Performance)
+- **Actionable recommendations** for each issue
+- **AI-assisted analysis** with Gemini (optional)
+- **Local fallback analysis** when no API key is configured
+- **Local API key storage** in Chrome
 
-## 🚀 Installation
+## What it detects
 
-### From Source
+| Category | Examples |
+|---|---|
+| **Backend** | 5xx errors, auth failures, API response issues |
+| **UI** | 4xx errors, missing assets (404) |
+| **DevOps** | CORS problems, blocked/cancelled requests, network failures |
+| **Performance** | Slow requests, timing bottlenecks |
 
-1. Clone or download this repository
-2. Open Chrome and navigate to `chrome://extensions/`
-3. Enable **Developer mode** (toggle in top right)
+---
+
+## Installation
+
+### Load extension from source
+
+1. Clone this repository:
+   ```bash
+   git clone https://github.com/ssk090/har-analyzer.git
+   ```
+2. Open Chrome and go to `chrome://extensions/`
+3. Enable **Developer mode**
 4. Click **Load unpacked**
-5. Select the `har-analyzer` folder
+5. Select the project folder
 
-### Getting a Gemini API Key (Optional)
+### (Optional) Add Gemini API key
 
-1. Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. Create or sign in to your Google account
-3. Generate a new API key
-4. Paste the key in the extension popup
+1. Open [Google AI Studio](https://aistudio.google.com/app/apikey)
+2. Generate an API key
+3. Open the extension popup
+4. Paste your key and save
 
-> **Note:** The extension works without an API key using local analysis, but AI-powered analysis provides more detailed insights.
+> You can use the extension without a key. AI mode just gives deeper analysis.
 
-## 📖 Usage
+---
 
-1. **Export a HAR file** from Chrome DevTools:
+## Usage
+
+1. Export HAR from Chrome DevTools:
    - Open DevTools (`F12` or `Cmd+Option+I`)
-   - Go to the **Network** tab
-   - Right-click → **Save all as HAR with content**
+   - Go to **Network**
+   - Right-click request list → **Save all as HAR with content**
+2. Open the HAR Analyzer extension popup
+3. Upload your HAR file
+4. Click **Analyze HAR File**
+5. Review categorized issues and recommendations
 
-2. **Open the extension** by clicking its icon in the Chrome toolbar
+---
 
-3. **Upload your HAR file** via drag & drop or file browser
+## How analysis works
 
-4. **Click "Analyze HAR File"** to start the analysis
+1. **Parse HAR**
+   - Reads entries, status codes, timings, and request outcomes
+2. **Analyze**
+   - If API key exists: sends summarized data to Gemini for deeper insights
+   - Otherwise: runs local rule-based checks
+3. **Return report**
+   - Issues grouped by category with suggested next steps
 
-5. **Review the results** - issues are categorized and include recommendations
+---
 
-## 🛠️ Project Structure
+## Project structure
 
-```
+```text
 har-analyzer/
-├── manifest.json          # Chrome extension manifest (V3)
+├── manifest.json
 ├── popup/
-│   ├── popup.html         # Extension popup UI
-│   ├── popup.css          # Styling
-│   └── popup.js           # Main popup logic & API calls
+│   ├── popup.html
+│   ├── popup.css
+│   └── popup.js
 ├── utils/
-│   └── har-analyzer.js    # HAR parsing & analysis utilities
+│   └── har-analyzer.js
 ├── icons/
 │   ├── icon16.png
 │   ├── icon48.png
 │   └── icon128.png
-└── devtools/              # (Reserved for future DevTools integration)
+└── devtools/ (reserved for future integration)
 ```
-
-## ⚙️ How It Works
-
-1. **HAR Parsing** - The `HARAnalyzer` class extracts key metrics from your HAR file:
-   - Failed requests (4xx/5xx status codes)
-   - Slow requests (>2 seconds)
-   - Blocked/cancelled requests
-   - CORS issues
-   - Timing statistics
-
-2. **AI Analysis** - If a Gemini API key is provided:
-   - Creates a concise prompt with network data
-   - Sends to Gemini API for intelligent analysis
-   - Parses JSON response with categorized issues
-
-3. **Local Fallback** - When API is unavailable:
-   - Performs rule-based local analysis
-   - Categorizes issues based on status codes and timing
-
-## 🔒 Privacy
-
-- **No external data sharing** without explicit API key configuration
-- API keys are stored locally in Chrome's storage
-- HAR files are processed locally in your browser
-- Only summarized data (not full HAR content) is sent to Gemini API
-
-## 🧪 Supported Gemini Models
-
-The extension tries multiple models for compatibility:
-- `gemini-2.0-flash` (primary)
-- `gemini-pro` (fallback)
-
-## 📝 License
-
-MIT License - Feel free to use, modify, and distribute.
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to:
-- Report bugs
-- Suggest new features
-- Submit pull requests
 
 ---
 
-**Made with ❤️ for debugging network issues faster**
+## Privacy
+
+- HAR files are processed locally in the browser
+- API keys stay in Chrome local storage
+- Only summarized analysis data is sent to Gemini (when enabled)
+
+---
+
+## Gemini model fallback
+
+The extension currently attempts:
+- `gemini-2.0-flash` (primary)
+- `gemini-pro` (fallback)
+
+---
+
+## Contributing
+
+Contributions are welcome:
+- report bugs,
+- suggest improvements,
+- open pull requests.
+
+## License
+
+MIT
